@@ -2,7 +2,7 @@ KNS=shop
 
 apply:
 	kubectl apply -f namespace.yaml
-	kubectl apply -f istio-gw-vs.yaml
+	kubectl apply -f 10-istio-gw-vs.yaml
 	kubectl apply -f checkout-svc-hpa.yaml
 	kubectl apply -f payments-svc.yaml
 	kubectl apply -f inventory-svc.yaml
