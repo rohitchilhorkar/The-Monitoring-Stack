@@ -1,5 +1,3 @@
----
-```make
 KNS=shop
 
 apply:
