@@ -1,0 +1,27 @@
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: shop-gw
+  namespace: shop
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port: { number: 80, name: http, protocol: HTTP }
+    hosts: [ "*" ]   
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: checkout
+  namespace: shop
+spec:
+  hosts: ["*"]
+  gateways: ["shop/shop-gw"]
+  http:
+  - match:
+    - uri: { prefix: "/" }
+    route:
+    - destination:
+        host: checkout.shop.svc.cluster.local
+        port: { number: 80 }

@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: finalizer-stuck
+  namespace: shop
+spec:
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      serviceAccountName: default
+      restartPolicy: Never
+      containers:
+      - name: stick
+        image: bitnami/kubectl:1.29
+        command: ["bash","-lc"]
+        args:
+        - |
+          set -euo pipefail
+          # pick one running checkout pod
+          P=$(kubectl -n shop get pod -l app=checkout -o jsonpath='{.items[0].metadata.name}')
+          echo "Target pod: $P"
+
+          # Attach a bogus finalizer (so deletion hangs)
+          kubectl -n shop patch pod "$P" --type=merge -p '{"metadata":{"finalizers":["demo.finalizers.example.com/hold"]}}'
+          echo "Finalizer attached."
+
+          # Kill the app container; istio-proxy continues
+          kubectl -n shop exec "$P" -c app -- /bin/sh -lc 'kill 1' || true
+          echo "App process killed; pod will enter Terminating but proxy may live."
+
+          # Optionally delete pod to trigger Terminating + drain
+          kubectl -n shop delete pod "$P" --wait=false || true
+          echo "Deletion requested; due to finalizer it should linger."

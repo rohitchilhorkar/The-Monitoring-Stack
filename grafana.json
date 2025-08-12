@@ -1,0 +1,444 @@
+{
+    "id": null,
+    "uid": "ghost-pod-testdata",
+    "title": "Ghost Pod – SLO & Forensics (TestData)",
+    "timezone": "",
+    "schemaVersion": 38,
+    "version": 1,
+    "editable": true,
+    "style": "dark",
+    "tags": [
+        "istio",
+        "slo",
+        "ghost-pod",
+        "testdata"
+    ],
+    "time": {
+        "from": "now-1h",
+        "to": "now"
+    },
+    "timepicker": {
+        "refresh_intervals": [
+            "5s",
+            "10s",
+            "15s",
+            "30s",
+            "1m",
+            "5m"
+        ]
+    },
+    "templating": {
+        "list": [
+            {
+                "type": "datasource",
+                "name": "DS_TESTDATA",
+                "label": "Datasource",
+                "query": "grafana-testdata-datasource",
+                "current": {
+                    "selected": true
+                }
+            },
+            {
+                "type": "custom",
+                "name": "window",
+                "label": "Rate Window (visual only)",
+                "query": "1m,5m,15m",
+                "current": {
+                    "text": "5m",
+                    "value": "5m",
+                    "selected": true
+                }
+            }
+        ]
+    },
+    "panels": [
+        {
+            "type": "gauge",
+            "title": "Service Error Rate (simulated)",
+            "id": 1,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 0
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ],
+                    "values": false
+                },
+                "orientation": "auto",
+                "showThresholdLabels": true,
+                "showThresholdMarkers": true
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit",
+                    "min": 0,
+                    "max": 0.5,
+                    "decimals": 2,
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 0.01
+                            },
+                            {
+                                "color": "red",
+                                "value": 0.05
+                            }
+                        ]
+                    }
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "random_walk",
+                    "alias": "5xx error rate",
+                    "seriesCount": 1,
+                    "startValue": 0.02,
+                    "noise": 0.002
+                }
+            ]
+        },
+        {
+            "type": "timeseries",
+            "title": "5xx Over Time (ghost spikes vs baseline)",
+            "id": 2,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 8,
+                "w": 16,
+                "x": 8,
+                "y": 0
+            },
+            "options": {
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "req/s"
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "random_walk",
+                    "alias": "total rps",
+                    "seriesCount": 1,
+                    "startValue": 120,
+                    "noise": 5
+                },
+                {
+                    "refId": "B",
+                    "scenarioId": "predictable_pulse",
+                    "alias": "5xx rps (ghost)",
+                    "spread": 2,
+                    "level": 1,
+                    "onCount": 20,
+                    "offCount": 120
+                }
+            ]
+        },
+        {
+            "type": "barchart",
+            "title": "Error Rate by Pod (Top Offenders)",
+            "id": 3,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 8
+            },
+            "options": {
+                "orientation": "horizontal",
+                "legend": {
+                    "displayMode": "hidden"
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit"
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "csv_content",
+                    "stringInput": "time,value,pod\n${__from:date},0.02,checkout-7fd9b8c9f-abc\n${__from:date},0.09,checkout-7fd9b8c9f-def\n${__from:date},0.21,checkout-ghost-terminating\n${__from:date},0.03,checkout-7fd9b8c9f-ghi\n${__from:date},0.04,checkout-7fd9b8c9f-jkl"
+                }
+            ]
+        },
+        {
+            "type": "stat",
+            "title": "RPS (Service)",
+            "id": 4,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 12,
+                "y": 8
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "req/s"
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "random_walk",
+                    "alias": "rps",
+                    "seriesCount": 1,
+                    "startValue": 150,
+                    "noise": 8
+                }
+            ]
+        },
+        {
+            "type": "timeseries",
+            "title": "Latency p95 / p99 (ms)",
+            "id": 5,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 16
+            },
+            "options": {
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "ms"
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "random_walk",
+                    "alias": "p95",
+                    "seriesCount": 1,
+                    "startValue": 120,
+                    "noise": 10
+                },
+                {
+                    "refId": "B",
+                    "scenarioId": "random_walk",
+                    "alias": "p99",
+                    "seriesCount": 1,
+                    "startValue": 180,
+                    "noise": 15
+                }
+            ]
+        },
+        {
+            "type": "timeseries",
+            "title": "Target Health – Envoy Sidecars (simulated up by pod)",
+            "id": 6,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 12
+            },
+            "options": {
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom"
+                }
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "csv_content",
+                    "stringInput": "time,value,pod\n${__from:date},1,checkout-7fd9b8c9f-abc\n${__from:date},1,checkout-7fd9b8c9f-def\n${__from:date},1,checkout-7fd9b8c9f-ghi\n${__from:date},1,checkout-ghost-terminating"
+                }
+            ]
+        },
+        {
+            "type": "table",
+            "title": "Ghost-Pod Suspects (Top 5 5xx rps by pod)",
+            "id": 7,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 20
+            },
+            "options": {
+                "showHeader": true
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "req/s"
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "csv_content",
+                    "stringInput": "time,value,pod\n${__from:date},3.2,checkout-ghost-terminating\n${__from:date},0.8,checkout-7fd9b8c9f-def\n${__from:date},0.5,checkout-7fd9b8c9f-abc\n${__from:date},0.4,checkout-7fd9b8c9f-ghi\n${__from:date},0.3,checkout-7fd9b8c9f-jkl"
+                }
+            ],
+            "transformations": [
+                {
+                    "id": "labelsToFields",
+                    "options": {}
+                },
+                {
+                    "id": "organize",
+                    "options": {
+                        "excludeByName": {
+                            "Time": true
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "type": "stat",
+            "title": "Running Envoy Pods (by name match)",
+            "id": 8,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 6,
+                "y": 24
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "none"
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "manual_entry",
+                    "alias": "envoy up",
+                    "stringInput": "1"
+                }
+            ]
+        },
+        {
+            "type": "stat",
+            "title": "Burn Rate (short window, simulated)",
+            "id": 9,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 0,
+                "y": 24
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit",
+                    "decimals": 3
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "random_walk",
+                    "alias": "burn(5m)",
+                    "seriesCount": 1,
+                    "startValue": 0.02,
+                    "noise": 0.003
+                }
+            ]
+        },
+        {
+            "type": "stat",
+            "title": "Burn Rate (long window, simulated)",
+            "id": 10,
+            "datasource": "$DS_TESTDATA",
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 0,
+                "y": 28
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percentunit",
+                    "decimals": 3
+                },
+                "overrides": []
+            },
+            "targets": [
+                {
+                    "refId": "A",
+                    "scenarioId": "random_walk",
+                    "alias": "burn(1h)",
+                    "seriesCount": 1,
+                    "startValue": 0.01,
+                    "noise": 0.001
+                }
+            ]
+        }
+    ]
+}
+
+
+50 cpu - green
+70 cpu - yellow
+90 cpu - red
+95 cpu - orange

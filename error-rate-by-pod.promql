@@ -1,0 +1,7 @@
+sum by(pod) (
+  rate(istio_requests_total{
+    reporter="destination",
+    destination_workload="checkout",
+    destination_workload_namespace="shop",
+    response_code=~"5.."}[5m])
+)

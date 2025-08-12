@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: checkout }
+  template:
+    metadata:
+      labels:
+        app: checkout
+        version: v1
+    spec:
+      terminationGracePeriodSeconds: 900   
+      containers:
+      - name: app
+        image: ghcr.io/nginxdemos/hello:plain-text
+        ports: [{containerPort: 80}]
+        readinessProbe:
+          httpGet: { path: /, port: 80 }
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: { path: /, port: 80 }
+          periodSeconds: 10
+          failureThreshold: 6
+        lifecycle:
+          preStop:
+            exec:
+              command: ["sh","-c","sleep 300"]
+        env:
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: "http://tempo.tempo:4317"  
